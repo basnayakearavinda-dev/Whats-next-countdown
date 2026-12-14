@@ -9,7 +9,113 @@
   pointer-events: none;
 }
 
-/* While a bubble is being held, keep drags from highlighting page text. */
+/* Black-hole lens: a dark, blurred centre wrapped in layered soft glows and a
+   tilted accretion band. Position, scale and opacity are driven from stars.js.
+   All shapes are gradients so nothing has a hard geometric edge. */
+#gravity-lens {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 560px;
+  height: 560px;
+  margin: -280px 0 0 -280px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translate3d(-9999px, -9999px, 0);
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  contain: layout paint;
+}
+#gravity-lens.is-active { visibility: visible; }
+
+.lens-glow,
+.lens-glow::before,
+.lens-glow::after,
+.lens-disk,
+.lens-core {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+/* Wide atmospheric halo: asymmetric scaling keeps it from reading as a circle. */
+.lens-glow {
+  inset: 0;
+  background: radial-gradient(circle closest-side at 50% 50%,
+    rgba(2, 6, 13, 0.92) 0%,
+    rgba(7, 20, 38, 0.72) 24%,
+    rgba(23, 59, 92, 0.42) 40%,
+    rgba(50, 118, 168, 0.18) 56%,
+    rgba(78, 152, 214, 0.09) 72%,
+    rgba(114, 96, 214, 0.05) 88%,
+    rgba(0, 0, 0, 0) 100%);
+  filter: blur(9px);
+  transform: scale(1.03, 0.97);
+}
+
+.lens-glow::before {
+  content: "";
+  inset: 9%;
+  background: radial-gradient(circle closest-side,
+    rgba(96, 176, 236, 0.14) 0%,
+    rgba(70, 134, 206, 0.08) 58%,
+    rgba(96, 92, 200, 0.04) 80%,
+    rgba(0, 0, 0, 0) 100%);
+  filter: blur(20px);
+  transform: scale(1.2, 0.9) rotate(18deg);
+}
+
+.lens-glow::after {
+  content: "";
+  inset: 20%;
+  background: radial-gradient(circle closest-side,
+    rgba(255, 196, 132, 0.13) 0%,
+    rgba(214, 148, 190, 0.06) 62%,
+    rgba(120, 118, 220, 0.03) 84%,
+    rgba(0, 0, 0, 0) 100%);
+  filter: blur(24px);
+  transform: scale(0.88, 1.1) rotate(-12deg);
+}
+
+/* Tilted, blurred accretion band behind the dark centre. */
+.lens-disk {
+  left: 50%;
+  top: 50%;
+  width: 98%;
+  height: 56%;
+  transform: translate(-50%, -50%) rotate(-19deg) scale(1, 0.94);
+  background: radial-gradient(ellipse closest-side at 50% 50%,
+    rgba(255, 198, 138, 0) 36%,
+    rgba(255, 196, 134, 0.16) 54%,
+    rgba(255, 224, 186, 0.10) 63%,
+    rgba(150, 210, 255, 0.12) 74%,
+    rgba(120, 168, 255, 0.05) 86%,
+    rgba(0, 0, 0, 0) 100%);
+  filter: blur(12px);
+  opacity: 0.9;
+}
+
+/* Soft black core, slightly squashed so it feels organic rather than geometric. */
+.lens-core {
+  left: 50%;
+  top: 50%;
+  width: 34%;
+  height: 34%;
+  transform: translate(-50%, -50%) scale(1, 0.94);
+  background: radial-gradient(circle,
+    #000 0%,
+    rgba(0, 1, 4, 0.99) 30%,
+    rgba(1, 4, 10, 0.96) 48%,
+    rgba(2, 8, 16, 0.86) 64%,
+    rgba(3, 10, 20, 0.45) 80%,
+    rgba(0, 0, 0, 0) 100%);
+  filter: blur(10px);
+  box-shadow: 0 0 90px 34px rgba(0, 0, 0, 0.85);
+}
+
+/* While a gravity well is being held, keep drags from highlighting page text. */
 html.stars-holding,
 html.stars-holding * {
   -webkit-user-select: none;
