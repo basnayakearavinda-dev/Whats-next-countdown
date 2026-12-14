@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111e">
+  <title>December 31</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #07111e;
+      --blue: #91c8df;
+      --cyan: #b9e6ef;
+      --amber: #e6b879;
+      --muted: #7f9aaa;
+      --panel: rgba(12, 30, 45, .72);
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; min-height: 100%; margin: 0; }
+    body {
+      min-height: 100svh;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 43%, rgba(28, 78, 101, .28), transparent 48%),
+        radial-gradient(ellipse at 50% 110%, rgba(34, 78, 91, .22), transparent 52%),
+        linear-gradient(160deg, #081421 0%, #07111e 55%, #050c16 100%);
+      color: #e8f2f4;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    .stars, .stars::before, .stars::after {
+      position: fixed; inset: 0; pointer-events: none; content: "";
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, #d9f2fa 95%, transparent),
+        radial-gradient(1px 1px at 28% 72%, #8bb9ca 95%, transparent),
+        radial-gradient(1px 1px at 76% 24%, #d9f2fa 95%, transparent),
+        radial-gradient(1px 1px at 88% 66%, #8bb9ca 95%, transparent),
+        radial-gradient(1px 1px at 56% 12%, #d9f2fa 95%, transparent),
+        radial-gradient(1px 1px at 42% 38%, #8bb9ca 95%, transparent),
+        radial-gradient(1px 1px at 8% 88%, #d9f2fa 95%, transparent);
+      opacity: .55;
+    }
+    .stars::before { transform: translate(18px, 26px) scale(1.3); opacity: .4; }
+    .stars::after { transform: translate(-20px, 10px) scale(.8); opacity: .35; }
+    .horizon {
+      position: fixed; left: -20vw; right: -20vw; bottom: -33vh; height: 52vh;
+      border-radius: 50%; border: 1px solid rgba(133, 194, 210, .13);
+      box-shadow: 0 -22px 80px rgba(45, 113, 137, .09), inset 0 20px 80px rgba(25, 83, 106, .08);
+      pointer-events: none;
+    }
+    main {
+      position: relative; z-index: 1; min-height: 100svh;
+      display: grid; place-items: center; padding: 28px 20px 70px;
+    }
+    .countdown-wrap { width: min(760px, 100%); text-align: center; transform: translateY(-2vh); }
+    .eyebrow {
+      color: var(--amber); font-size: 11px; letter-spacing: .34em;
+      text-transform: uppercase; margin-bottom: 22px; opacity: .92;
+    }
+    .date {
+      font-size: clamp(34px, 7vw, 66px); line-height: 1; font-weight: 300;
+      letter-spacing: .12em; text-indent: .12em; color: #eaf5f6;
+      text-shadow: 0 0 34px rgba(132, 208, 224, .18);
+    }
+    .rule {
+      width: min(320px, 60%); height: 1px; margin: 25px auto 28px;
+      background: linear-gradient(90deg, transparent, rgba(153, 210, 220, .6), transparent);
+    }
+    .timer { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(8px, 3vw, 24px); }
+    .unit {
+      padding: 17px 6px 14px; border: 1px solid rgba(143, 195, 210, .16);
+      border-radius: 12px; background: linear-gradient(145deg, rgba(19, 46, 62, .55), rgba(7, 20, 32, .38));
+      box-shadow: 0 12px 35px rgba(0,0,0,.13), inset 0 1px rgba(255,255,255,.025);
+      backdrop-filter: blur(8px);
+    }
+    .number { display: block; font-variant-numeric: tabular-nums; font-size: clamp(32px, 7vw, 54px); font-weight: 300; letter-spacing: .025em; color: var(--cyan); }
+    .label { display: block; margin-top: 7px; color: var(--muted); font-size: 9px; letter-spacing: .22em; }
+    .calendar {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      margin-top: 28px; padding: 13px 20px; min-height: 46px;
+      color: #eaf4f5; text-decoration: none; font-size: 12px; letter-spacing: .12em;
+      text-transform: uppercase; border: 1px solid rgba(230,184,121,.55);
+      border-radius: 999px; background: rgba(17, 35, 48, .58);
+      transition: background .2s, border-color .2s, transform .2s;
+    }
+    .calendar:hover { background: rgba(230,184,121,.13); border-color: var(--amber); transform: translateY(-2px); }
+    .calendar svg { width: 15px; height: 15px; }
+    .timezone { margin-top: 17px; color: #6f8999; font-size: 10px; letter-spacing: .12em; }
+    .zero { color: var(--amber); }
+    #rocky-stage { position: fixed; inset: 0; z-index: 4; pointer-events: none; overflow: hidden; }
+    #rocky {
+      position: absolute; left: 0; top: 0; width: 104px; height: 104px;
+      pointer-events: auto; cursor: pointer; touch-action: manipulation;
+      transform-origin: 50% 68%; filter: drop-shadow(0 10px 14px rgba(0,0,0,.35));
+      user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    #rocky svg { width: 100%; height: 100%; overflow: visible; }
+    #rocky .body { fill: #b6a58d; stroke: #e5d5bb; stroke-width: 2.2; }
+    #rocky .plate { fill: #8d806f; stroke: #d8c8ae; stroke-width: 1.4; }
+    #rocky .joint { fill: #d9c9ae; stroke: #7e7466; stroke-width: 1.5; }
+    #rocky .leg { fill: none; stroke: #c5b69f; stroke-width: 5.5; stroke-linecap: round; stroke-linejoin: round; }
+    #rocky .legline { fill: none; stroke: #6d655c; stroke-width: 1.1; stroke-linecap: round; opacity: .7; }
+    #rocky .eye { fill: #162632; stroke: #e7d8bd; stroke-width: 1; }
+    #rocky .glint { fill: #d8f3ef; }
+    #rocky.walking { animation: bob .34s ease-in-out infinite alternate; }
+    #rocky.walking .legs { animation: legs .42s ease-in-out infinite alternate; transform-origin: 50% 55%; }
+    #rocky.resting { animation: idle 2.4s ease-in-out infinite; }
+    #rocky.fallen { animation: fall .55s cubic-bezier(.3,.8,.4,1) forwards; }
+    #rocky.recover { animation: recover .65s ease-out forwards; }
+    #rocky.shake { animation: headshake .42s ease-in-out 2; }
+    @keyframes bob { from { translate: 0 0; } to { translate: 0 -3px; } }
+    @keyframes legs { from { rotate: -5deg; } to { rotate: 5deg; } }
+    @keyframes idle { 0%,100% { translate: 0 0; } 50% { translate: 0 -2px; } }
+    @keyframes fall { 0% { rotate: 0deg; translate: 0 0; } 65% { rotate: 105deg; translate: 0 13px; } 100% { rotate: 90deg; translate: 0 13px; } }
+    @keyframes recover { from { rotate: 90deg; translate: 0 13px; } to { rotate: 0deg; translate: 0 0; } }
+    @keyframes headshake { 0%,100% { rotate: 0deg; } 25% { rotate: -13deg; } 50% { rotate: 12deg; } 75% { rotate: -8deg; } }
+    .hint {
+      position: fixed; z-index: 3; left: 50%; bottom: 22px; transform: translateX(-50%);
+      color: rgba(155,184,195,.55); font-size: 9px; letter-spacing: .2em;
+      text-transform: uppercase; white-space: nowrap; pointer-events: none;
+    }
+    @media (max-width: 520px) {
+      main { padding-inline: 14px; }
+      .unit { padding: 14px 3px 12px; border-radius: 9px; }
+      .label { font-size: 8px; letter-spacing: .12em; }
+      #rocky { width: 88px; height: 88px; }
+      .calendar { font-size: 10px; padding: 12px 17px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="horizon" aria-hidden="true"></div>
+  <main>
+    <section class="countdown-wrap" aria-label="Countdown">
+      <div class="eyebrow">LOCAL COUNTDOWN</div>
+      <div class="date">DECEMBER 31</div>
+      <div class="rule"></div>
+      <div class="timer" role="timer" aria-live="off">
+        <div class="unit"><span class="number" id="days">00</span><span class="label">DAYS</span></div>
+        <div class="unit"><span class="number" id="hours">00</span><span class="label">HOURS</span></div>
+        <div class="unit"><span class="number" id="minutes">00</span><span class="label">MINUTES</span></div>
+        <div class="unit"><span class="number" id="seconds">00</span><span class="label">SECONDS</span></div>
+      </div>
+      <a class="calendar" id="calendar-link" href="#" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M7.5 3v4M16.5 3v4M4 9.5h16" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="m9 15 2 2 4-4" stroke="#e6b879" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Add to Google Calendar
+      </a>
+      <div class="timezone">00:00 · SRI LANKA TIME (UTC+05:30)</div>
+    </section>
+  </main>
+
+  <div id="rocky-stage" aria-label="Rocky. Click him.">
+    <div id="rocky" class="walking" role="button" tabindex="0" aria-label="Rocky — click to interact">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <g class="legs">
+          <path class="leg" d="M47 61 28 48 15 54 7 68"/><path class="legline" d="M47 61 28 48 15 54 7 68"/>
+          <path class="leg" d="M48 70 26 72 17 85 8 88"/><path class="legline" d="M48 70 26 72 17 85 8 88"/>
+          <path class="leg" d="M52 78 36 94 36 105 29 112"/><path class="legline" d="M52 78 36 94 36 105 29 112"/>
+          <path class="leg" d="M70 61 91 48 104 54 113 68"/><path class="legline" d="M70 61 91 48 104 54 113 68"/>
+          <path class="leg" d="M72 70 94 72 103 85 112 88"/><path class="legline" d="M72 70 94 72 103 85 112 88"/>
+          <path class="leg" d="M68 78 84 94 84 105 91 112"/><path class="legline" d="M68 78 84 94 84 105 91 112"/>
+          <circle class="joint" cx="28" cy="48" r="3.5"/><circle class="joint" cx="26" cy="72" r="3.5"/>
+          <circle class="joint" cx="36" cy="94" r="3.5"/><circle class="joint" cx="91" cy="48" r="3.5"/>
+          <circle class="joint" cx="94" cy="72" r="3.5"/><circle class="joint" cx="84" cy="94" r="3.5"/>
+        </g>
+        <path class="body" d="M60 30c-17 0-29 13-29 31 0 15 12 27 29 27s29-12 29-27C89 43 77 30 60 30Z"/>
+        <path class="plate" d="M60 37c-11 0-19 9-19 21 0 11 8 20 19 20s19-9 19-20c0-12-8-21-19-21Z"/>
+        <path class="body" d="M43 44c4-9 10-14 17-14s13 5 17 14" opacity=".55"/>
+        <ellipse class="eye" cx="50" cy="55" rx="5.5" ry="7"/><ellipse class="eye" cx="70" cy="55" rx="5.5" ry="7"/>
+        <circle class="glint" cx="51.5" cy="53" r="1.7"/><circle class="glint" cx="71.5" cy="53" r="1.7"/>
+        <path d="M55 68q5 4 10 0" fill="none" stroke="#665e55" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M60 25v-6m-5 4 5-5 5 5" fill="none" stroke="#d9c9ae" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+  <div class="hint">A small friend is exploring · tap Rocky</div>
+
+  <script>
+    // Target: December 31, 2026 at 00:00 in Sri Lanka (UTC+05:30).
+    // The explicit UTC offset makes the target independent of the visitor's device timezone.
+    const target = new Date("2026-12-31T00:00:00+05:30").getTime();
+    const pad = n => String(n).padStart(2, "0");
+
+    function updateCountdown() {
+      const remaining = Math.max(0, target - Date.now());
+      const totalSeconds = Math.floor(remaining / 1000);
+      const values = {
+        days: Math.floor(totalSeconds / 86400),
+        hours: Math.floor((totalSeconds % 86400) / 3600),
+        minutes: Math.floor((totalSeconds % 3600) / 60),
+        seconds: totalSeconds % 60
+      };
+      for (const [id, value] of Object.entries(values)) {
+        document.getElementById(id).textContent = pad(value);
+      }
+      if (remaining <= 0) {
+        document.querySelector(".eyebrow").textContent = "THE MOMENT IS HERE";
+        document.querySelector(".date").classList.add("zero");
+      }
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 250);
+
+    // Google Calendar all-day event for December 31, 2026.
+    // Google Calendar uses an exclusive end date for all-day events.
+    const calendarParams = new URLSearchParams({
+      action: "TEMPLATE",
+      text: "December 31",
+      dates: "20261231/20270101",
+      details: "December 31, 2026",
+      ctz: "Asia/Colombo"
+    });
+    document.getElementById("calendar-link").href =
+      "https://calendar.google.com/calendar/render?" + calendarParams.toString();
+
+    // Rocky's autonomous wandering and click-to-fall / shake / recover sequence.
+    const rocky = document.getElementById("rocky");
+    const stage = document.getElementById("rocky-stage");
+    const size = () => rocky.getBoundingClientRect().width;
+    let x = 22, y = 110, vx = 1.2, vy = .8, mode = "walk";
+    let last = performance.now(), pauseUntil = 0, interactionLock = false;
+    let nextTurn = performance.now() + 1800;
+
+    function bounds() {
+      const margin = 8, s = size();
+      return { minX: margin, minY: margin, maxX: Math.max(margin, innerWidth-s-margin), maxY: Math.max(margin, innerHeight-s-margin) };
+    }
+    function chooseDirection() {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 0.55 + Math.random() * 1.05;
+      vx = Math.cos(angle) * speed;
+      vy = Math.sin(angle) * speed;
+      nextTurn = performance.now() + 1400 + Math.random() * 3600;
+      rocky.style.transform = `scaleX(${vx < 0 ? -1 : 1})`;
+    }
+    function place() { rocky.style.left = x + "px"; rocky.style.top = y + "px"; }
+    function wander(now) {
+      if (!interactionLock) {
+        const b = bounds();
+        if (mode === "pause") {
+          if (now >= pauseUntil) {
+            mode = "walk"; rocky.classList.remove("resting"); rocky.classList.add("walking"); chooseDirection();
+          }
+        } else {
+          if (now >= nextTurn && Math.random() < .035) {
+            mode = "pause"; pauseUntil = now + 650 + Math.random() * 1500;
+            rocky.classList.remove("walking"); rocky.classList.add("resting");
+          } else if (now >= nextTurn) chooseDirection();
+
+          x += vx; y += vy;
+          if (x < b.minX || x > b.maxX) { vx *= -1; x = Math.max(b.minX, Math.min(b.maxX, x)); chooseDirection(); }
+          if (y < b.minY || y > b.maxY) { vy *= -1; y = Math.max(b.minY, Math.min(b.maxY, y)); chooseDirection(); }
+          // Sometimes make an unexpected turn before reaching an edge.
+          if (Math.random() < .004) chooseDirection();
+        }
+        place();
+      }
+      requestAnimationFrame(wander);
+    }
+    chooseDirection(); place(); requestAnimationFrame(wander);
+
+    function interact() {
+      if (interactionLock) return;
+      interactionLock = true;
+      mode = "fall";
+      rocky.classList.remove("walking", "resting", "recover", "shake");
+      rocky.classList.add("fallen");
+      window.setTimeout(() => {
+        rocky.classList.remove("fallen");
+        rocky.classList.add("shake");
+      }, 750);
+      window.setTimeout(() => {
+        rocky.classList.remove("shake");
+        rocky.classList.add("recover");
+      }, 1650);
+      window.setTimeout(() => {
+        rocky.classList.remove("recover");
+        rocky.classList.add("walking");
+        interactionLock = false;
+        mode = "walk";
+        chooseDirection();
+      }, 2350);
+    }
+    rocky.addEventListener("click", interact);
+    rocky.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); interact(); }
+    });
+    window.addEventListener("resize", () => {
+      const b = bounds(); x = Math.min(x, b.maxX); y = Math.min(y, b.maxY); place();
+    });
+  </script>
+</body>
+</html>
