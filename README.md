@@ -3,17 +3,21 @@
 A static, single-page countdown website with:
 - A countdown to **December 31, 2026 at 00:00 Asia/Colombo (UTC+05:30)**.
 - A Google Calendar add link for December 31, 2026.
-- An original, lightweight SVG Rocky-inspired alien that wanders, pauses, changes direction, and reacts when clicked.
 - No backend, database, API key, build step, or paid service.
 
 ## Files
-- `index.html` — the complete website. No dependencies.
+- `index.html` — page markup.
+- `css/style.css` — visual styles.
+- `css/stars.css` — star-field canvas layer.
+- `js/countdown.js` — countdown timer logic.
+- `js/calendar.js` — Google Calendar link builder.
+- `js/stars.js` — interactive star-field effect.
 
 ## Publish free with GitHub Pages
 
 1. Sign in to [GitHub](https://github.com/).
 2. Create a new **public** repository, for example `december-countdown`.
-3. Upload `index.html` to the repository's root (top level).
+3. Upload `index.html`, the `css/` folder, and the `js/` folder to the repository's root (top level).
 4. Open **Settings → Pages**.
 5. Under **Build and deployment**, choose **Deploy from a branch**.
 6. Choose branch **main** and folder **/(root)**, then click **Save**.
@@ -38,4 +42,4 @@ The countdown target is encoded as `2026-12-31T00:00:00+05:30`, so visitors outs
 
 ## Customization
 
-Everything is in `index.html`. Edit the CSS variables near the top to change colours. The target is in the `const target` line in the script. If you change the target, update the calendar dates in `calendarParams` too.
+Edit the CSS variables at the top of `css/style.css` to change colours. The target is the `const target` line in `js/countdown.js`. If you change the target, update the calendar dates in `js/calendar.js` too.
