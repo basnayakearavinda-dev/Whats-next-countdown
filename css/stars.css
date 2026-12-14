@@ -1,0 +1,18 @@
+/* Interactive star field, drawn on a single canvas layer behind the page content. */
+#starfield {
+  position: fixed;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* While a bubble is being held, keep drags from highlighting page text. */
+html.stars-holding,
+html.stars-holding * {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
